@@ -1,0 +1,44 @@
+# 2C2G VPS Baseline Configuration Template for CordysCRM
+# Copy to /srv/java-crm/conf/cordys-crm.properties and supply secrets via /srv/java-crm/.env
+
+server.port=18106
+server.address=127.0.0.1
+
+# Disable embedded sidecars to fit 2C2G host memory budget
+mysql.embedded.enabled=false
+redis.embedded.enabled=false
+mcp.embedded.enabled=false
+cockpit.embedded.enabled=false
+
+# Reuse host MySQL 8.4 with dedicated schema and conservative Hikari pools
+spring.datasource.url=jdbc:mysql://127.0.0.1:3306/cordys_crm?autoReconnect=false&useUnicode=true&characterEncoding=UTF-8&characterSetResults=UTF-8&zeroDateTimeBehavior=convertToNull&allowPublicKeyRetrieval=true&useSSL=false&sessionVariables=sql_mode=%27STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION%27
+spring.datasource.username=${CRM_DB_USER:cordys_crm}
+spring.datasource.password=${CRM_DB_PASSWORD}
+spring.datasource.hikari.maximum-pool-size=15
+spring.datasource.hikari.minimum-idle=2
+
+quartz.enabled=true
+quartz.thread-count=3
+spring.datasource.quartz.hikari.maximum-pool-size=5
+spring.datasource.quartz.hikari.minimum-idle=1
+
+# Reuse host Redis 8.0 on isolated DB index 5 (no password on localhost)
+spring.data.redis.host=127.0.0.1
+spring.data.redis.port=6379
+spring.data.redis.database=5
+spring.session.timeout=43200s
+spring.session.data.redis.repository-type=indexed
+
+# JDK 21 Virtual Threads
+spring.threads.virtual.enabled=true
+
+# Logging path inside /srv/java-crm
+logging.file.path=/srv/java-crm/logs
+logger.sql.level=info
+
+# OpenAPI / Actuator baseline
+springdoc.swagger-ui.enabled=true
+springdoc.api-docs.enabled=true
+springdoc.api-docs.groups.enabled=true
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=when_authorized

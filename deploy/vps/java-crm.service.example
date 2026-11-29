@@ -1,0 +1,28 @@
+[Unit]
+Description=CordysCRM Java Backend (2C2G VPS Baseline)
+After=network.target mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/srv/java-crm
+EnvironmentFile=/srv/java-crm/.env
+ExecStart=/usr/bin/java \
+  -Xms192m \
+  -Xmx384m \
+  -XX:+UseG1GC \
+  -XX:MaxGCPauseMillis=200 \
+  -Dfile.encoding=utf-8 \
+  -Djava.awt.headless=true \
+  -Dlogging.file.path=/srv/java-crm/logs \
+  --add-opens java.base/jdk.internal.loader=ALL-UNNAMED \
+  --add-opens java.base/java.util=ALL-UNNAMED \
+  -jar /srv/java-crm/app.jar \
+  --spring.config.additional-location=file:/srv/java-crm/conf/cordys-crm.properties
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

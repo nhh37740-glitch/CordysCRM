@@ -1,0 +1,50 @@
+name: CI Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - "feat/**"
+
+permissions:
+  contents: read
+
+jobs:
+  ci-gate:
+    name: ci-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify license and scan tracked files for secrets
+        run: |
+          test -f LICENSE
+          if git grep -nE 'sk-or-v1-[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' -- ':!.github/workflows/ci-gate.yml'; then
+            echo "Potential secret detected in tracked files!"
+            exit 1
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Install root parent POM
+        run: ./mvnw -B install -N
+
+      - name: Build and package backend JAR
+        run: ./mvnw -B package -DskipTests -DskipAntRunForJenkins --file backend/pom.xml
+
+      - name: Upload backend JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cordys-crm-backend-jar
+          path: backend/app/target/app-*.jar
+          if-no-files-found: error
+          retention-days: 7
