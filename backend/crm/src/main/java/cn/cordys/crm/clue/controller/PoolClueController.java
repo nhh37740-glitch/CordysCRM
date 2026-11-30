@@ -3,6 +3,7 @@ package cn.cordys.crm.clue.controller;
 import cn.cordys.aspectj.constants.LogModule;
 import cn.cordys.common.constants.FormKey;
 import cn.cordys.common.constants.PermissionConstants;
+import cn.cordys.common.idempotent.Idempotent;
 import cn.cordys.common.dto.ExportDTO;
 import cn.cordys.common.dto.ExportSelectRequest;
 import cn.cordys.common.dto.chart.ChartResult;
@@ -93,6 +94,7 @@ public class PoolClueController {
 
     @PostMapping("/pick")
     @Operation(summary = "领取线索")
+    @Idempotent(prefix = "pool:clue:pick", key = "#request.clueId", ttlSeconds = 5)
     @RequiresPermissions(value = { PermissionConstants.CLUE_MANAGEMENT_POOL_PICK })
     public void pick(@Validated @RequestBody PoolCluePickRequest request) {
         poolClueService.checkPoolMember(request.getPoolId(), SessionUtils.getUserId(),
@@ -153,6 +155,7 @@ public class PoolClueController {
 
     @PostMapping("/batch-pick")
     @Operation(summary = "批量领取线索")
+    @Idempotent(prefix = "pool:clue:batch-pick", key = "#request.poolId + ':' + #request.batchIds", ttlSeconds = 5)
     @RequiresPermissions(value = { PermissionConstants.CLUE_MANAGEMENT_POOL_PICK })
     public void batchPick(@Validated @RequestBody PoolBatchPickRequest request) {
         poolClueService.checkPoolMember(request.getPoolId(), SessionUtils.getUserId(),

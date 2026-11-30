@@ -3,6 +3,7 @@ package cn.cordys.crm.customer.controller;
 import cn.cordys.aspectj.constants.LogModule;
 import cn.cordys.common.constants.FormKey;
 import cn.cordys.common.constants.PermissionConstants;
+import cn.cordys.common.idempotent.Idempotent;
 import cn.cordys.common.dto.ExportDTO;
 import cn.cordys.common.dto.ExportSelectRequest;
 import cn.cordys.common.dto.chart.ChartResult;
@@ -92,6 +93,7 @@ public class PoolCustomerController {
 
     @PostMapping("/pick")
     @Operation(summary = "领取客户")
+    @Idempotent(prefix = "pool:customer:pick", key = "#request.customerId", ttlSeconds = 5)
     @RequiresPermissions(value = { PermissionConstants.CUSTOMER_MANAGEMENT_POOL_PICK })
     public void pick(@Validated @RequestBody PoolCustomerPickRequest request) {
         poolCustomerService.checkPoolMember(request.getPoolId(), SessionUtils.getUserId(),
@@ -154,6 +156,7 @@ public class PoolCustomerController {
 
     @PostMapping("/batch-pick")
     @Operation(summary = "批量领取客户")
+    @Idempotent(prefix = "pool:customer:batch-pick", key = "#request.poolId + ':' + #request.batchIds", ttlSeconds = 5)
     @RequiresPermissions(value = { PermissionConstants.CUSTOMER_MANAGEMENT_POOL_PICK })
     public void batchPick(@Validated @RequestBody PoolBatchPickRequest request) {
         poolCustomerService.checkPoolMember(request.getPoolId(), SessionUtils.getUserId(),
