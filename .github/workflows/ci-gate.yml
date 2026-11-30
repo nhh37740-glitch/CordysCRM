@@ -42,7 +42,7 @@ jobs:
           ./mvnw -B install -DskipTests -DskipAntRunForJenkins -pl framework --file backend/pom.xml
 
       - name: Run unit and concurrency tests
-        run: ./mvnw -B test -Dtest="IdempotentAspectTest,PoolPickConcurrencyGuardTest,OutboxEventBusTest" -DfailIfNoTests=true -DskipAntRunForJenkins -pl crm --file backend/pom.xml
+        run: ./mvnw -B test -Dtest="IdempotentAspectTest,PoolPickConcurrencyGuardTest,OutboxEventBusTest,AiSalesCopilotTest" -DfailIfNoTests=true -DskipAntRunForJenkins -pl crm --file backend/pom.xml
 
       - name: Build and package backend JAR
         run: ./mvnw -B package -DskipTests -DskipAntRunForJenkins --file backend/pom.xml
