@@ -42,3 +42,19 @@ springdoc.api-docs.enabled=true
 springdoc.api-docs.groups.enabled=true
 management.endpoints.web.exposure.include=health,info
 management.endpoint.health.show-details=when_authorized
+
+# Transactional Outbox + Redis Streams Async Event Bus
+crm.outbox.enabled=true
+crm.outbox.relay-delay-ms=5000
+crm.outbox.consume-delay-ms=2000
+
+# AI Sales Copilot (OpenRouter free models + resilient circuit breaker)
+crm.ai.enabled=true
+crm.ai.base-url=${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+crm.ai.api-key=${OPENROUTER_API_KEY:}
+crm.ai.primary-model=${OPENROUTER_PRIMARY_MODEL:baidu/ernie-5.5-flash-preview:free}
+crm.ai.fallback-models=${OPENROUTER_FALLBACK_MODEL:openrouter/free},nvidia/nemotron-3.5-lightning:free
+crm.ai.timeout-seconds=25
+crm.ai.failure-threshold=2
+crm.ai.open-duration-seconds=60
+crm.ai.daily-org-token-limit=200000
