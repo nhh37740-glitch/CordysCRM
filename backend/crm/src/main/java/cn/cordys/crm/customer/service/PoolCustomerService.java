@@ -79,6 +79,8 @@ import cn.cordys.crm.system.service.ModuleFormService;
 import cn.cordys.crm.system.service.UserExtendService;
 import cn.cordys.excel.utils.EasyExcelExporter;
 import cn.cordys.common.concurrency.PoolPickConcurrencyGuard;
+import cn.cordys.common.event.CrmEventType;
+import cn.cordys.common.event.OutboxEventPublisher;
 import cn.cordys.mybatis.BaseMapper;
 import cn.cordys.mybatis.lambda.LambdaQueryWrapper;
 import cn.idev.excel.FastExcelFactory;
@@ -161,6 +163,8 @@ public class PoolCustomerService {
     private SqlSessionFactory sqlSessionFactory;
     @Autowired(required = false)
     private PoolPickConcurrencyGuard poolPickConcurrencyGuard;
+    @Autowired(required = false)
+    private OutboxEventPublisher outboxEventPublisher;
     @Resource
     private BaseService baseService;
     @Resource
@@ -667,6 +671,22 @@ public class PoolCustomerService {
             commonNoticeSendService.sendNoticeByConfig(NotificationConstants.Module.CLUE,
                     NotificationConstants.Event.CUSTOMER_RECEIVE, operateUserId, currentOrgId, true, true,
                     customer, null, customer, null);
+        }
+
+        if (outboxEventPublisher != null) {
+            outboxEventPublisher.publish(
+                    CrmEventType.POOL_CUSTOMER_CLAIMED,
+                    "CUSTOMER",
+                    customerId,
+                    currentOrgId,
+                    Map.of(
+                            "customerId", customerId,
+                            "ownerId", ownerId,
+                            "poolId", StringUtils.defaultString(poolId),
+                            "logType", StringUtils.defaultString(logType),
+                            "operator", StringUtils.defaultString(operateUserId)
+                    )
+            );
         }
     }
 
