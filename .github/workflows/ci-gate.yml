@@ -38,6 +38,7 @@ jobs:
       - name: Install root parent and framework module
         run: |
           ./mvnw -B install -N
+          ./mvnw -B install -N --file backend/pom.xml
           ./mvnw -B install -DskipTests -DskipAntRunForJenkins -pl framework --file backend/pom.xml
 
       - name: Run unit and concurrency tests
