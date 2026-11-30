@@ -74,6 +74,7 @@ import cn.cordys.crm.system.service.StatisticFieldService;
 import cn.cordys.crm.system.service.StatisticFieldService.StatisticHostScope;
 import cn.cordys.crm.system.service.UserExtendService;
 import cn.cordys.excel.utils.EasyExcelExporter;
+import cn.cordys.common.concurrency.PoolPickConcurrencyGuard;
 import cn.cordys.mybatis.BaseMapper;
 import cn.cordys.mybatis.lambda.LambdaQueryWrapper;
 import cn.idev.excel.FastExcelFactory;
@@ -87,6 +88,7 @@ import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -156,6 +158,8 @@ public class PoolClueService {
     private ApprovalFlowService approvalFlowService;
     @Resource
     private ApprovalTodoService approvalTodoService;
+    @Autowired(required = false)
+    private PoolPickConcurrencyGuard poolPickConcurrencyGuard;
 
     /**
      * 获取当前用户线索池选项
@@ -261,6 +265,15 @@ public class PoolClueService {
      * @param currentOrgId 当前组织ID
      */
     public void pick(PoolCluePickRequest request, String currentUser, String currentOrgId) {
+        if (poolPickConcurrencyGuard == null) {
+            doPick(request, currentUser, currentOrgId);
+            return;
+        }
+        poolPickConcurrencyGuard.executeSinglePick("clue", currentOrgId, currentUser, request.getClueId(),
+                () -> doPick(request, currentUser, currentOrgId));
+    }
+
+    private void doPick(PoolCluePickRequest request, String currentUser, String currentOrgId) {
         validateNotFrozen(request.getClueId(), request.getPoolId(), currentOrgId);
         CluePool pool = poolMapper.selectByPrimaryKey(request.getPoolId());
         validateCapacity(1, currentUser, currentOrgId);
@@ -335,6 +348,15 @@ public class PoolClueService {
      * @param currentOrgId 当前组织ID
      */
     public void batchPick(PoolBatchPickRequest request, String currentUser, String currentOrgId) {
+        if (poolPickConcurrencyGuard == null) {
+            doBatchPick(request, currentUser, currentOrgId);
+            return;
+        }
+        poolPickConcurrencyGuard.executeBatchPick("clue", currentOrgId, currentUser, request.getBatchIds(),
+                () -> doBatchPick(request, currentUser, currentOrgId));
+    }
+
+    private void doBatchPick(PoolBatchPickRequest request, String currentUser, String currentOrgId) {
         validateBatchNotFrozen(request.getBatchIds(), request.getPoolId(), currentOrgId);
         CluePool pool = poolMapper.selectByPrimaryKey(request.getPoolId());
         validateCapacity(request.getBatchIds().size(), currentUser, currentOrgId);

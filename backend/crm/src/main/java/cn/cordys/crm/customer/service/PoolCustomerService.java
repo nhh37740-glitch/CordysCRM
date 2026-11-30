@@ -78,6 +78,7 @@ import cn.cordys.crm.system.service.ModuleFormCacheService;
 import cn.cordys.crm.system.service.ModuleFormService;
 import cn.cordys.crm.system.service.UserExtendService;
 import cn.cordys.excel.utils.EasyExcelExporter;
+import cn.cordys.common.concurrency.PoolPickConcurrencyGuard;
 import cn.cordys.mybatis.BaseMapper;
 import cn.cordys.mybatis.lambda.LambdaQueryWrapper;
 import cn.idev.excel.FastExcelFactory;
@@ -91,6 +92,7 @@ import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -157,6 +159,8 @@ public class PoolCustomerService {
     private BaseMapper<CustomerFieldBlob> customerFieldBlobMapper;
     @Resource
     private SqlSessionFactory sqlSessionFactory;
+    @Autowired(required = false)
+    private PoolPickConcurrencyGuard poolPickConcurrencyGuard;
     @Resource
     private BaseService baseService;
     @Resource
@@ -268,6 +272,15 @@ public class PoolCustomerService {
      * @param currentOrgId 当前组织ID
      */
     public void pick(PoolCustomerPickRequest request, String currentUser, String currentOrgId) {
+        if (poolPickConcurrencyGuard == null) {
+            doPick(request, currentUser, currentOrgId);
+            return;
+        }
+        poolPickConcurrencyGuard.executeSinglePick("customer", currentOrgId, currentUser, request.getCustomerId(),
+                () -> doPick(request, currentUser, currentOrgId));
+    }
+
+    private void doPick(PoolCustomerPickRequest request, String currentUser, String currentOrgId) {
         validateNotFrozen(request.getCustomerId(), request.getPoolId(), currentOrgId);
         CustomerPool pool = poolMapper.selectByPrimaryKey(request.getPoolId());
         validateCapacity(1, currentUser, currentOrgId);
@@ -359,6 +372,15 @@ public class PoolCustomerService {
      * @param currentOrgId 当前组织ID
      */
     public void batchPick(PoolBatchPickRequest request, String currentUser, String currentOrgId) {
+        if (poolPickConcurrencyGuard == null) {
+            doBatchPick(request, currentUser, currentOrgId);
+            return;
+        }
+        poolPickConcurrencyGuard.executeBatchPick("customer", currentOrgId, currentUser, request.getBatchIds(),
+                () -> doBatchPick(request, currentUser, currentOrgId));
+    }
+
+    private void doBatchPick(PoolBatchPickRequest request, String currentUser, String currentOrgId) {
         validateBatchNotFrozen(request.getBatchIds(), request.getPoolId(), currentOrgId);
         CustomerPool pool = poolMapper.selectByPrimaryKey(request.getPoolId());
         validateCapacity(request.getBatchIds().size(), currentUser, currentOrgId);

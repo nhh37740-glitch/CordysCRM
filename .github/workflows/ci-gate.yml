@@ -35,8 +35,14 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Install root parent POM
-        run: ./mvnw -B install -N
+      - name: Install root parent and framework module
+        run: |
+          ./mvnw -B install -N
+          ./mvnw -B install -N --file backend/pom.xml
+          ./mvnw -B install -DskipTests -DskipAntRunForJenkins -pl framework --file backend/pom.xml
+
+      - name: Run unit and concurrency tests
+        run: ./mvnw -B test -Dtest="IdempotentAspectTest,PoolPickConcurrencyGuardTest" -DfailIfNoTests=true -DskipAntRunForJenkins -pl crm --file backend/pom.xml
 
       - name: Build and package backend JAR
         run: ./mvnw -B package -DskipTests -DskipAntRunForJenkins --file backend/pom.xml
