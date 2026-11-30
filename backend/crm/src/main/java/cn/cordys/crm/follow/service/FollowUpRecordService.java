@@ -14,6 +14,8 @@ import cn.cordys.common.dto.DeptDataPermissionDTO;
 import cn.cordys.common.dto.OptionDTO;
 import cn.cordys.common.dto.ResourceTabEnableDTO;
 import cn.cordys.common.dto.RolePermissionDTO;
+import cn.cordys.common.event.CrmEventType;
+import cn.cordys.common.event.OutboxEventPublisher;
 import cn.cordys.common.exception.GenericException;
 import cn.cordys.common.pager.PageUtils;
 import cn.cordys.common.pager.PagerWithOption;
@@ -55,6 +57,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +74,8 @@ import java.util.stream.Stream;
 public class FollowUpRecordService extends BaseFollowUpService {
     @Resource
     private BaseMapper<FollowUpRecord> followUpRecordMapper;
+    @Autowired(required = false)
+    private OutboxEventPublisher outboxEventPublisher;
     @Resource
     private StatisticFieldService statisticFieldService;
     @Resource
@@ -129,6 +134,22 @@ public class FollowUpRecordService extends BaseFollowUpService {
                 NotificationConstants.Event.FOLLOW_UP_RECORD_ADD, userId, orgId, true, true,
                 null, null, followUpRecord,
                 withResourceName(request.getModuleFields(), getRelatedResourceName(followUpRecord)));
+
+        if (outboxEventPublisher != null) {
+            outboxEventPublisher.publish(
+                    CrmEventType.FOLLOW_UP_RECORD_CREATED,
+                    "FOLLOW_UP_RECORD",
+                    followUpRecord.getId(),
+                    orgId,
+                    java.util.Map.of(
+                            "recordId", followUpRecord.getId(),
+                            "customerId", StringUtils.defaultString(followUpRecord.getCustomerId()),
+                            "opportunityId", StringUtils.defaultString(followUpRecord.getOpportunityId()),
+                            "clueId", StringUtils.defaultString(followUpRecord.getClueId()),
+                            "owner", StringUtils.defaultString(followUpRecord.getOwner())
+                    )
+            );
+        }
 
         return followUpRecord;
     }
