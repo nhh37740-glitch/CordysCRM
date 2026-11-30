@@ -26,28 +26,31 @@ class IdempotentAspectTest {
     @Test
     void rejectsDuplicateInvocationWithinTtlWindowAndAllowsDistinctKeys() {
         InMemoryIdempotentStore store = new InMemoryIdempotentStore();
-        SampleService proxy = createProxy(new SampleService(), store);
+        SampleService target = new SampleService();
+        SampleService proxy = createProxy(target, store);
 
         assertEquals("ok-cust-1", proxy.pick(new PickPayload("cust-1"), false));
         assertThrows(GenericException.class, () -> proxy.pick(new PickPayload("cust-1"), false));
         assertEquals("ok-cust-2", proxy.pick(new PickPayload("cust-2"), false));
-        assertEquals(2, proxy.invocationCount.get());
+        assertEquals(2, target.invocationCount.get());
     }
 
     @Test
     void releasesTokenWhenMethodThrowsAndAllowsImmediateRetry() {
         InMemoryIdempotentStore store = new InMemoryIdempotentStore();
-        SampleService proxy = createProxy(new SampleService(), store);
+        SampleService target = new SampleService();
+        SampleService proxy = createProxy(target, store);
 
         assertThrows(IllegalStateException.class, () -> proxy.pick(new PickPayload("cust-retry"), true));
         assertEquals("ok-cust-retry", proxy.pick(new PickPayload("cust-retry"), false));
-        assertEquals(2, proxy.invocationCount.get());
+        assertEquals(2, target.invocationCount.get());
     }
 
     @Test
     void prefersIdempotencyHeaderOverPayloadKey() {
         InMemoryIdempotentStore store = new InMemoryIdempotentStore();
-        SampleService proxy = createProxy(new SampleService(), store);
+        SampleService target = new SampleService();
+        SampleService proxy = createProxy(target, store);
 
         MockHttpServletRequest req1 = new MockHttpServletRequest();
         req1.addHeader(IdempotentAspect.HEADER_IDEMPOTENCY_KEY, "req-token-A");
@@ -60,7 +63,7 @@ class IdempotentAspectTest {
         assertEquals("ok-cust-same", proxy.pick(new PickPayload("cust-same"), false));
 
         assertThrows(GenericException.class, () -> proxy.pick(new PickPayload("cust-same"), false));
-        assertEquals(2, proxy.invocationCount.get());
+        assertEquals(2, target.invocationCount.get());
     }
 
     private SampleService createProxy(SampleService target, IdempotentStore store) {
