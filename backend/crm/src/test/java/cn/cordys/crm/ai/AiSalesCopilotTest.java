@@ -24,7 +24,6 @@ import cn.cordys.crm.ai.rag.RetrievedSnippet;
 import cn.cordys.crm.ai.rag.TextEmbeddingVectorizer;
 import cn.cordys.crm.ai.service.SalesCopilotService;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -219,8 +218,7 @@ class AiSalesCopilotTest {
     void followUpCreatedDomainEventIndexesDocumentIntoKnowledgeBase() {
         InMemoryKnowledgeRepo kbRepo = new InMemoryKnowledgeRepo();
         TextEmbeddingVectorizer vectorizer = new TextEmbeddingVectorizer();
-        FollowUpRagIndexEventHandler handler = new FollowUpRagIndexEventHandler(
-                kbRepo, vectorizer, emptyProvider());
+        FollowUpRagIndexEventHandler handler = new FollowUpRagIndexEventHandler(kbRepo, vectorizer);
 
         OutboxEvent event = OutboxEvent.builder()
                 .id("evt-1")
@@ -258,30 +256,6 @@ class AiSalesCopilotTest {
                 .createTime(1L)
                 .updateTime(1L)
                 .build();
-    }
-
-    private static <T> ObjectProvider<T> emptyProvider() {
-        return new ObjectProvider<>() {
-            @Override
-            public T getObject() {
-                return null;
-            }
-
-            @Override
-            public T getObject(Object... args) {
-                return null;
-            }
-
-            @Override
-            public T getIfAvailable() {
-                return null;
-            }
-
-            @Override
-            public T getIfUnique() {
-                return null;
-            }
-        };
     }
 
     static class InMemoryKnowledgeRepo implements KnowledgeDocRepository {

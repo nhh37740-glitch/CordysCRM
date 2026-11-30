@@ -21,7 +21,6 @@ import cn.cordys.crm.follow.domain.FollowUpRecord;
 import cn.cordys.mybatis.BaseMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -66,8 +65,10 @@ public class SalesCopilotService {
     private final ModelCircuitBreaker circuitBreaker;
     private final AiAuditRepository auditRepository;
     private final AiCopilotProperties properties;
-    private final BaseMapper<FollowUpRecord> followUpRecordMapper;
     private final Clock clock;
+
+    @Autowired(required = false)
+    private BaseMapper<FollowUpRecord> followUpRecordMapper;
 
     @Autowired
     public SalesCopilotService(HybridRagRetriever hybridRagRetriever,
@@ -76,8 +77,7 @@ public class SalesCopilotService {
                                ResilientModelRouter modelRouter,
                                ModelCircuitBreaker circuitBreaker,
                                AiAuditRepository auditRepository,
-                               AiCopilotProperties properties,
-                               ObjectProvider<BaseMapper<FollowUpRecord>> followUpRecordMapperProvider) {
+                               AiCopilotProperties properties) {
         this(
                 hybridRagRetriever,
                 knowledgeDocRepository,
@@ -86,7 +86,7 @@ public class SalesCopilotService {
                 circuitBreaker,
                 auditRepository,
                 properties,
-                followUpRecordMapperProvider.getIfAvailable(),
+                null,
                 Clock.systemUTC()
         );
     }
