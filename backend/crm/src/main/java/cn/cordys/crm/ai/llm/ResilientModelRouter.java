@@ -76,7 +76,7 @@ public class ResilientModelRouter {
         return new ArrayList<>(ordered);
     }
 
-    static LlmResponse buildLocalFallbackResponse(String userPrompt, long latencyMs) {
+    public static LlmResponse buildLocalFallbackResponse(String userPrompt, long latencyMs) {
         String text = userPrompt == null ? "" : userPrompt;
         List<String> painPoints = new ArrayList<>();
         if (text.contains("价格") || text.contains("预算") || text.contains("报价")) {
