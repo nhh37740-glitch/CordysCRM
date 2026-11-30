@@ -8,7 +8,7 @@ import cn.cordys.crm.follow.domain.FollowUpRecord;
 import cn.cordys.mybatis.BaseMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -23,14 +23,15 @@ public class FollowUpRagIndexEventHandler implements CrmDomainEventHandler {
 
     private final KnowledgeDocRepository knowledgeDocRepository;
     private final TextEmbeddingVectorizer vectorizer;
-    private final BaseMapper<FollowUpRecord> followUpRecordMapper;
 
+    @Autowired(required = false)
+    private BaseMapper<FollowUpRecord> followUpRecordMapper;
+
+    @Autowired
     public FollowUpRagIndexEventHandler(KnowledgeDocRepository knowledgeDocRepository,
-                                        TextEmbeddingVectorizer vectorizer,
-                                        ObjectProvider<BaseMapper<FollowUpRecord>> followUpRecordMapperProvider) {
+                                        TextEmbeddingVectorizer vectorizer) {
         this.knowledgeDocRepository = knowledgeDocRepository;
         this.vectorizer = vectorizer;
-        this.followUpRecordMapper = followUpRecordMapperProvider.getIfAvailable();
     }
 
     @Override
